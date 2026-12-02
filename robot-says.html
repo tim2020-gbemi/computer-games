@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Robot Says</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF8EC;--fg:#1F2A44;--panel:#FFFFFF;--line:#E4DED2;--or:#FF8A3D;--te:#2BB5A0;--ye:#FFD23F;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1F2A44;--fg:#FFF8EC;--panel:#2C3A5C;--line:#40507A}}
+:root[data-theme="dark"]{--bg:#1F2A44;--fg:#FFF8EC;--panel:#2C3A5C;--line:#40507A}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Baloo 2','Trebuchet MS',system-ui,sans-serif;min-height:100vh}
+#app{max-width:1000px;margin:0 auto;padding:14px 14px 28px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(26px,4.6vw,44px);font-weight:800;line-height:1.1}
+#hint{margin:0;font-size:clamp(16px,2.6vw,26px);font-weight:700;max-width:640px}
+#side{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#stars{font-size:34px;letter-spacing:3px}
+#stage{display:flex;gap:18px;justify-content:center;align-items:flex-start;flex-direction:column;align-items:center}
+.panel{background:var(--panel);color:var(--fg);border:4px solid var(--fg);border-radius:24px;padding:14px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:820px}
+.panel h3{margin:0;font-size:clamp(16px,2.6vw,24px);font-weight:800}
+
+
+
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:min(100%,360px);background:var(--line);padding:4px;border-radius:16px}
+.cell{aspect-ratio:1;background:#FFF8EC;color:#1F2A44;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:clamp(28px,8vw,48px);position:relative}
+.cell .ar{position:absolute;right:2px;top:0;font-size:clamp(12px,3.4vw,20px)}
+.prog{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:56px;align-items:center}
+.chip{font-size:clamp(24px,6vw,36px);background:#FFD23F;color:#1F2A44;border-radius:12px;padding:2px 8px;border:3px solid #1F2A44}
+.chip.now{background:#2BB5A0;transform:scale(1.15)}
+.empty{font-size:18px;font-weight:600}
+.cmds{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.cmd{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:clamp(16px,3.4vw,22px);padding:8px 16px;border-radius:24px;border:4px solid #1F2A44;color:#1F2A44;touch-action:manipulation}
+.cmd .e{font-size:clamp(30px,7vw,46px);line-height:1}
+.cmd.hint,#go.hint,#clr.hint{animation:pulse .7s infinite alternate;outline:4px solid #1F2A44}
+#go{background:#2BB5A0;font-size:clamp(22px,4.6vw,30px);padding:8px 28px}
+.count{font-size:clamp(16px,2.6vw,22px);font-weight:700}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
+.win .grid{animation:pop .5s}
+#msg{min-height:42px;font-size:clamp(18px,3.4vw,30px);font-weight:800;text-align:center}
+#acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button{font:inherit;font-size:22px;font-weight:800;padding:8px 22px;border:0;border-radius:999px;background:var(--or);color:#1F2A44;cursor:pointer;box-shadow:0 6px 0 rgba(31,42,68,.3)}
+button.small{font-size:19px;padding:5px 14px;background:var(--ye)}
+#next,#again{font-size:28px;padding:12px 32px}
+button:focus-visible{outline:4px solid var(--fg);outline-offset:3px}
+#done{display:none;text-align:center;flex-direction:column;align-items:center;gap:14px;padding:24px 8px}
+#done h2{margin:0;font-size:clamp(32px,6vw,54px);font-weight:800}
+#done p{margin:0;font-size:clamp(20px,3.6vw,30px);font-weight:500}
+.note{margin:0;text-align:center;font-size:18px;font-weight:600}
+@media (prefers-reduced-motion:reduce){.cmd.hint,#go.hint,#clr.hint,.shake,.win .grid,.chip.now{animation:none;transform:none}}
+</style>
+</head>
+<body>
+<main id="app">
+<header>
+<svg width="90" height="68" viewBox="0 0 200 150" role="img" aria-label="A friendly turtle"><rect x="40" y="105" width="28" height="30" rx="12" fill="#1E8F7E"/><rect x="120" y="105" width="28" height="30" rx="12" fill="#1E8F7E"/><ellipse cx="95" cy="80" rx="70" ry="50" fill="#2BB5A0"/><circle cx="70" cy="70" r="14" fill="#1E8F7E"/><circle cx="105" cy="55" r="14" fill="#1E8F7E"/><circle cx="120" cy="90" r="14" fill="#1E8F7E"/><circle cx="168" cy="72" r="24" fill="#7FD6B8"/><circle cx="176" cy="66" r="4" fill="#1F2A44"/><path d="M162 82 Q172 90 182 82" stroke="#1F2A44" stroke-width="3" fill="none"/></svg>
+<div><h1>Binary Cards</h1><p id="hint">Get ready!</p></div>
+<div id="side"><button id="hear" class="small">🔊 Hear it</button><button id="voice" class="small" aria-pressed="true">Voice on</button><div id="stars" aria-label="Progress"></div></div>
+</header>
+<section id="stage"></section>
+<div id="msg" role="status" aria-live="polite"></div>
+<div id="acts"><button id="hintBtn" class="small">💡 Hint</button><button id="next" hidden>Next round</button></div>
+<section id="done">
+<h2>You are a Little Coder!</h2>
+<p>You gave the robot clear instructions and reached every star. Show your grown-up!</p>
+<button id="again">Play again</button>
+</section>
+<p class="note">The robot only does what we tell it. Clear instructions win!</p>
+</main>
+<script>
+var DX=[0,1,0,-1],DY=[-1,0,1,0],AR=["⬆️","➡️","⬇️","⬅️"];
+var CM={F:{e:"⬆️",n:"Forward",c:"#FF8A3D"},L:{e:"⬅️",n:"Turn left",c:"#2BB5A0"},R:{e:"➡️",n:"Turn right",c:"#FFD23F"}};
+var ROUNDS=[
+{hint:"Level 1: Tell the robot how to reach the star. Tap commands, then Go!",sx:0,sy:2,sd:1,gx:3,gy:2,sol:"FFF"},
+{hint:"Level 2: The robot is going up. It needs to turn!",sx:0,sy:4,sd:0,gx:2,gy:2,sol:"FFRFF"},
+{hint:"Level 3: Now the robot starts in the corner.",sx:0,sy:0,sd:1,gx:2,gy:2,sol:"FFRFF"},
+{hint:"Level 4: Try turning left this time!",sx:4,sy:4,sd:0,gx:2,gy:2,sol:"FFLFF"}
+];
+var MAX=8,r=0,prog=[],rx=0,ry=0,rd=0,running=false,locked=true,voiceOn=true,ac=null,tm=null;
+var $=function(id){return document.getElementById(id)};
+function mk(tag,cls,txt){var d=document.createElement(tag);if(cls)d.className=cls;if(txt!==undefined)d.textContent=txt;return d}
+function tone(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=0.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+(d||0.15));}catch(e){}}
+function win(){tone(660,0.12);setTimeout(function(){tone(880,0.18)},120)}
+function speak(t){if(!voiceOn)return;try{window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.rate=0.9;window.speechSynthesis.speak(u)}catch(e){}}
+function say(t){$("msg").textContent=t}
+function stars(){var s="";for(var i=0;i<ROUNDS.length;i++){s+=i<r?"⭐":"☆"}$("stars").textContent=s}
+function clearHints(){[].slice.call(document.querySelectorAll(".hint")).forEach(function(e){e.classList.remove("hint")})}
+function later(f,ms){clearTimeout(tm);tm=setTimeout(f,ms)}
+function drawGrid(){
+var L=ROUNDS[r],g=$("grid");g.innerHTML="";
+for(var y=0;y<5;y++)for(var x=0;x<5;x++){var c=mk("div","cell");
+if(x===L.gx&&y===L.gy)c.textContent="⭐";
+if(x===rx&&y===ry){c.textContent="🤖";c.appendChild(mk("span","ar",AR[rd]))}
+g.appendChild(c)}}
+function drawProg(now){
+var p=$("prog");p.innerHTML="";
+if(!prog.length){p.appendChild(mk("span","empty","Tap commands to build your plan"));return}
+prog.forEach(function(k,i){p.appendChild(mk("span","chip"+(i===now?" now":""),CM[k].e))})}
+function resetRobot(){var L=ROUNDS[r];rx=L.sx;ry=L.sy;rd=L.sd}
+function startRound(){
+clearTimeout(tm);var L=ROUNDS[r];prog=[];running=false;stars();$("hint").textContent=L.hint;$("next").hidden=true;$("done").style.display="none";$("stage").style.display="flex";$("acts").style.display="flex";$("hintBtn").hidden=false;
+say("");locked=false;resetRobot();buildStage();speak(L.hint)}
+function buildStage(){
+var st=$("stage");st.innerHTML="";
+var p=mk("div","panel");p.appendChild(mk("div","count","Level "+(r+1)+" of "+ROUNDS.length));
+var g=mk("div","grid");g.id="grid";p.appendChild(g);
+var pr=mk("div","prog");pr.id="prog";p.appendChild(pr);
+var cm=mk("div","cmds");
+["F","L","R"].forEach(function(k){var b=mk("button","cmd");b.id="c"+k;b.style.background=CM[k].c;b.appendChild(mk("span","e",CM[k].e));b.appendChild(document.createTextNode(CM[k].n));b.addEventListener("click",function(){add(k)});cm.appendChild(b)});
+p.appendChild(cm);
+var ac2=mk("div","cmds");
+var u=mk("button","small","↩️ Undo");u.addEventListener("click",function(){if(locked||running)return;clearHints();prog.pop();drawProg(-1)});
+var c=mk("button","small","🗑️ Clear");c.id="clr";c.addEventListener("click",function(){if(locked||running)return;clearHints();prog=[];resetRobot();drawGrid();drawProg(-1);say("")});
+var go=mk("button","","▶ Go!");go.id="go";go.addEventListener("click",run);
+ac2.appendChild(u);ac2.appendChild(c);ac2.appendChild(go);p.appendChild(ac2);
+st.appendChild(p);drawGrid();drawProg(-1)}
+function add(k){
+if(locked||running)return;clearHints();tone(520,0.06);
+if(prog.length>=MAX){say("That is enough steps. Press Go!");return}
+resetRobot();drawGrid();prog.push(k);drawProg(-1);say("")}
+function run(){
+if(locked||running)return;clearHints();
+if(!prog.length){say("Tap some commands first!");speak("Tap some commands first.");return}
+running=true;resetRobot();drawGrid();var i=0,L=ROUNDS[r];
+function step(){
+if(i>=prog.length){running=false;end();return}
+var k=prog[i];drawProg(i);speak(CM[k].n);
+if(k==="L")rd=(rd+3)%4;else if(k==="R")rd=(rd+1)%4;
+else{var nx=rx+DX[rd],ny=ry+DY[rd];if(nx<0||ny<0||nx>4||ny>4){running=false;tone(220,0.25);say("Oops! The robot hit the wall. Fix the plan!");speak("Oops! The robot hit the wall.");drawProg(-1);later(function(){resetRobot();drawGrid()},1200);return}rx=nx;ry=ny}
+tone(440,0.06);drawGrid();i++;tm=setTimeout(step,900)}
+tm=setTimeout(step,300)}
+function end(){
+var L=ROUNDS[r];drawProg(-1);
+if(rx===L.gx&&ry===L.gy){locked=true;win();var m="Yes! The robot found the star!";say(m);speak(m);$("stage").classList.add("win");later(function(){$("stage").classList.remove("win");roundDone()},2200)}
+else{tone(220,0.2);var m2="Not quite. Look for the bug and fix it!";say(m2);speak(m2);later(function(){resetRobot();drawGrid()},1500)}}
+function roundDone(){
+locked=true;if(r<ROUNDS.length-1){say("Level complete! Great job!");speak("Level complete! Great job!");$("next").hidden=false;$("hintBtn").hidden=true}
+else finish()}
+function finish(){
+r=ROUNDS.length;stars();$("stage").style.display="none";$("acts").style.display="none";say("");$("hint").textContent="";$("done").style.display="flex";
+tone(660,0.15);setTimeout(function(){tone(880,0.15)},150);setTimeout(function(){tone(1100,0.25)},300);speak("You are a Little Coder!")}
+$("next").addEventListener("click",function(){r++;startRound()});
+$("again").addEventListener("click",function(){r=0;startRound()});
+$("hintBtn").addEventListener("click",function(){
+if(locked||running)return;clearHints();var sol=ROUNDS[r].sol,ok=true;
+for(var i=0;i<prog.length;i++){if(prog[i]!==sol[i]){ok=false;break}}
+if(!ok){$("clr").classList.add("hint");say("Something is wrong. Press Clear and try again!");speak("Something is wrong. Press clear and try again.");return}
+if(prog.length>=sol.length){$("go").classList.add("hint");say("Press Go!");speak("Press Go.");return}
+$("c"+sol[prog.length]).classList.add("hint");say("Tap the glowing command!");speak("Tap the glowing command.")});
+$("hear").addEventListener("click",function(){var v=voiceOn;voiceOn=true;speak($("hint").textContent);voiceOn=v});
+$("voice").addEventListener("click",function(){voiceOn=!voiceOn;this.textContent=voiceOn?"Voice on":"Voice off";this.setAttribute("aria-pressed",voiceOn);if(!voiceOn){try{window.speechSynthesis.cancel()}catch(e){}}});
+startRound();
+</script>
+</body>
+</html>
