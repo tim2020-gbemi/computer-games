@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loop It!</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF8EC;--fg:#1F2A44;--panel:#FFFFFF;--line:#E4DED2;--or:#FF8A3D;--te:#2BB5A0;--ye:#FFD23F;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1F2A44;--fg:#FFF8EC;--panel:#2C3A5C;--line:#40507A}}
+:root[data-theme="dark"]{--bg:#1F2A44;--fg:#FFF8EC;--panel:#2C3A5C;--line:#40507A}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Baloo 2','Trebuchet MS',system-ui,sans-serif;min-height:100vh}
+#app{max-width:1000px;margin:0 auto;padding:14px 14px 28px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(26px,4.6vw,44px);font-weight:800;line-height:1.1}
+#hint{margin:0;font-size:clamp(16px,2.6vw,26px);font-weight:700;max-width:640px}
+#side{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#stars{font-size:34px;letter-spacing:3px}
+#stage{display:flex;gap:18px;justify-content:center;align-items:flex-start;flex-direction:column;align-items:center}
+.panel{background:var(--panel);color:var(--fg);border:4px solid var(--fg);border-radius:24px;padding:14px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:820px}
+.panel h3{margin:0;font-size:clamp(16px,2.6vw,24px);font-weight:800}
+
+
+
+
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:min(100%,340px);background:var(--line);padding:4px;border-radius:16px}
+.cell{aspect-ratio:1;background:#FFF8EC;color:#1F2A44;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:clamp(26px,7.4vw,44px);line-height:1}
+.loop{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:520px;background:#FFD23F;color:#1F2A44;border:4px solid #1F2A44;border-radius:24px;padding:10px 12px}
+.loop .top{font-size:clamp(20px,4.4vw,30px);font-weight:800;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.ns{display:flex;gap:6px}
+.nb{font-size:clamp(20px,4.4vw,28px);padding:2px 14px;background:#FFF8EC;border:3px solid #1F2A44;box-shadow:none}
+.nb.sel{background:#2BB5A0}
+.body{display:flex;gap:8px;min-height:58px;align-items:center;justify-content:center;flex-wrap:wrap}
+.slot{min-width:58px;height:58px;border:3px dashed #1F2A44;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:clamp(26px,6vw,36px)}
+.slot.f{border-style:solid;background:#8EC5F0}
+.slot.now{outline:4px solid #1F2A44;transform:scale(1.12)}
+.it{font-size:clamp(14px,3vw,20px);font-weight:700}
+.cmds{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.cmd{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:clamp(13px,2.8vw,18px);padding:6px 12px;border-radius:22px;border:4px solid #1F2A44;color:#1F2A44;background:#8EC5F0;touch-action:manipulation}
+.cmd .e{font-size:clamp(26px,6vw,40px);line-height:1}
+.cmd.hint,#go.hint,#clr.hint,.nb.hint{animation:pulse .7s infinite alternate;outline:4px solid #1F2A44}
+#go{background:#2BB5A0;font-size:clamp(22px,4.6vw,30px);padding:8px 28px}
+.count{font-size:clamp(16px,2.6vw,22px);font-weight:700}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
+.win .grid{animation:pop .5s}
+#msg{min-height:42px;font-size:clamp(18px,3.4vw,30px);font-weight:800;text-align:center}
+#acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button{font:inherit;font-size:22px;font-weight:800;padding:8px 22px;border:0;border-radius:999px;background:var(--or);color:#1F2A44;cursor:pointer;box-shadow:0 6px 0 rgba(31,42,68,.3)}
+button.small{font-size:19px;padding:5px 14px;background:var(--ye)}
+#next,#again{font-size:28px;padding:12px 32px}
+button:focus-visible{outline:4px solid var(--fg);outline-offset:3px}
+#done{display:none;text-align:center;flex-direction:column;align-items:center;gap:14px;padding:24px 8px}
+#done h2{margin:0;font-size:clamp(32px,6vw,54px);font-weight:800}
+#done p{margin:0;font-size:clamp(20px,3.6vw,30px);font-weight:500}
+.note{margin:0;text-align:center;font-size:18px;font-weight:600}
+@media (prefers-reduced-motion:reduce){.cmd.hint,#go.hint,#clr.hint,.nb.hint,.shake,.win .grid,.slot.now{animation:none;transform:none}}
+</style>
+</head>
+<body>
+<main id="app">
+<header>
+<svg width="90" height="68" viewBox="0 0 200 150" role="img" aria-label="A friendly turtle"><rect x="40" y="105" width="28" height="30" rx="12" fill="#1E8F7E"/><rect x="120" y="105" width="28" height="30" rx="12" fill="#1E8F7E"/><ellipse cx="95" cy="80" rx="70" ry="50" fill="#2BB5A0"/><circle cx="70" cy="70" r="14" fill="#1E8F7E"/><circle cx="105" cy="55" r="14" fill="#1E8F7E"/><circle cx="120" cy="90" r="14" fill="#1E8F7E"/><circle cx="168" cy="72" r="24" fill="#7FD6B8"/><circle cx="176" cy="66" r="4" fill="#1F2A44"/><path d="M162 82 Q172 90 182 82" stroke="#1F2A44" stroke-width="3" fill="none"/></svg>
+<div><h1>Loop It!</h1><p id="hint">Get ready!</p></div>
+<div id="side"><button id="hear" class="small">🔊 Hear it</button><button id="voice" class="small" aria-pressed="true">Voice on</button><div id="stars" aria-label="Progress"></div></div>
+</header>
+<section id="stage"></section>
+<div id="msg" role="status" aria-live="polite"></div>
+<div id="acts"><button id="hintBtn" class="small">💡 Hint</button><button id="next" hidden>Next round</button></div>
+<section id="done">
+<h2>You are a Loop Master!</h2>
+<p>You used loops to reach every star with fewer blocks. Show your grown-up!</p>
+<button id="again">Play again</button>
+</section>
+<p class="note">A loop repeats the blocks inside it. Fewer blocks, same job!</p>
+</main>
+<script>
+var BL={R:{e:"➡️",n:"Right",dx:1,dy:0},L:{e:"⬅️",n:"Left",dx:-1,dy:0},U:{e:"⬆️",n:"Up",dx:0,dy:-1},D:{e:"⬇️",n:"Down",dx:0,dy:1}};
+var ROUNDS=[
+{hint:"Level 1: Walk to the star with a loop. Pick a block to repeat, then how many times!",sx:0,sy:2,gx:4,gy:2,avail:["R","L","U","D"],sol:{n:4,b:["R"]}},
+{hint:"Level 2: The star is straight up. Use a loop!",sx:2,sy:4,gx:2,gy:1,avail:["R","L","U","D"],sol:{n:3,b:["U"]}},
+{hint:"Level 3: Two blocks inside the loop make stairs!",sx:0,sy:4,gx:3,gy:1,avail:["R","L","U","D"],sol:{n:3,b:["R","U"]}},
+{hint:"Level 4: Stairs again, going the other way!",sx:4,sy:4,gx:1,gy:1,avail:["R","L","U","D"],sol:{n:3,b:["L","U"]}}
+];
+var N=[2,3,4,5],r=0,body=[],cnt=2,px=0,py=0,running=false,locked=true,voiceOn=true,ac=null,tm=null;
+var $=function(id){return document.getElementById(id)};
+function mk(tag,cls,txt){var d=document.createElement(tag);if(cls)d.className=cls;if(txt!==undefined)d.textContent=txt;return d}
+function tone(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=0.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+(d||0.15));}catch(e){}}
+function win(){tone(660,0.12);setTimeout(function(){tone(880,0.18)},120)}
+function speak(t){if(!voiceOn)return;try{window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.rate=0.9;window.speechSynthesis.speak(u)}catch(e){}}
+function say(t){$("msg").textContent=t}
+function stars(){var s="";for(var i=0;i<ROUNDS.length;i++){s+=i<r?"⭐":"☆"}$("stars").textContent=s}
+function clearHints(){[].slice.call(document.querySelectorAll(".hint")).forEach(function(e){e.classList.remove("hint")})}
+function later(f,ms){clearTimeout(tm);tm=setTimeout(f,ms)}
+function reset(){var L=ROUNDS[r];px=L.sx;py=L.sy}
+function drawGrid(done){
+var L=ROUNDS[r],g=$("grid");g.innerHTML="";
+for(var y=0;y<5;y++)for(var x=0;x<5;x++){var c=mk("div","cell");
+if(x===L.gx&&y===L.gy)c.textContent="⭐";
+if(x===px&&y===py)c.textContent=done?"🥳":"🧑‍🚀";
+g.appendChild(c)}}
+function drawLoop(now){
+$("rep").textContent=cnt;
+[].slice.call(document.querySelectorAll(".nb")).forEach(function(b){b.classList.toggle("sel",+b.dataset.n===cnt)});
+var bd=$("body");bd.innerHTML="";
+for(var i=0;i<2;i++){var s=mk("div","slot"+(body[i]?" f":"")+(i===now?" now":""),body[i]?BL[body[i]].e:"");bd.appendChild(s)}}
+function startRound(){
+clearTimeout(tm);var L=ROUNDS[r];body=[];cnt=2;running=false;reset();stars();$("hint").textContent=L.hint;$("next").hidden=true;$("done").style.display="none";$("stage").style.display="flex";$("acts").style.display="flex";$("hintBtn").hidden=false;
+say("");locked=false;buildStage();speak(L.hint)}
+function buildStage(){
+var L=ROUNDS[r],st=$("stage");st.innerHTML="";
+var p=mk("div","panel");p.appendChild(mk("div","count","Level "+(r+1)+" of "+ROUNDS.length));
+var g=mk("div","grid");g.id="grid";p.appendChild(g);
+var lp=mk("div","loop");var tp=mk("div","top");tp.appendChild(document.createTextNode("🔁 Repeat "));
+var rp=mk("span","","2");rp.id="rep";tp.appendChild(rp);tp.appendChild(document.createTextNode(" times"));lp.appendChild(tp);
+var ns=mk("div","ns");N.forEach(function(n){var b=mk("button","nb",n);b.dataset.n=n;b.id="n"+n;b.addEventListener("click",function(){setN(n)});ns.appendChild(b)});lp.appendChild(ns);
+var bd=mk("div","body");bd.id="body";lp.appendChild(bd);lp.appendChild(mk("div","it","Put up to 2 blocks inside the loop"));
+p.appendChild(lp);
+var cm=mk("div","cmds");
+L.avail.forEach(function(k){var b=mk("button","cmd");b.id="c"+k;b.appendChild(mk("span","e",BL[k].e));b.appendChild(document.createTextNode(BL[k].n));b.addEventListener("click",function(){add(k)});cm.appendChild(b)});
+p.appendChild(cm);
+var a=mk("div","cmds");
+var u=mk("button","small","↩️ Undo");u.addEventListener("click",function(){if(locked||running)return;clearHints();body.pop();drawLoop(-1)});
+var c=mk("button","small","🗑️ Clear");c.id="clr";c.addEventListener("click",function(){if(locked||running)return;clearHints();body=[];cnt=2;reset();drawGrid();drawLoop(-1);say("")});
+var go=mk("button","","▶ Go!");go.id="go";go.addEventListener("click",run);
+a.appendChild(u);a.appendChild(c);a.appendChild(go);p.appendChild(a);
+st.appendChild(p);drawGrid();drawLoop(-1)}
+function setN(n){if(locked||running)return;clearHints();tone(480,0.06);cnt=n;reset();drawGrid();drawLoop(-1)}
+function add(k){
+if(locked||running)return;clearHints();tone(520,0.06);
+if(body.length>=2){say("The loop is full. Press Go!");return}
+reset();drawGrid();body.push(k);drawLoop(-1);say("")}
+function fail(m){running=false;tone(220,0.25);say(m);speak(m);drawLoop(-1);later(function(){reset();drawGrid()},1500)}
+function run(){
+if(locked||running)return;clearHints();
+if(!body.length){say("Put a block inside the loop first!");speak("Put a block inside the loop first.");return}
+running=true;reset();drawGrid();var seq=[];
+for(var i=0;i<cnt;i++)for(var j=0;j<body.length;j++)seq.push([body[j],j,i+1]);
+var s=0,L=ROUNDS[r];
+function step(){
+if(s>=seq.length){running=false;end();return}
+var k=seq[s][0];drawLoop(seq[s][1]);say("Round "+seq[s][2]+" of "+cnt);speak(BL[k].n);
+var nx=px+BL[k].dx,ny=py+BL[k].dy;
+if(nx<0||ny<0||nx>4||ny>4){fail("Oops! The character hit the edge. Change the loop!");return}
+px=nx;py=ny;tone(440,0.06);drawGrid();s++;tm=setTimeout(step,800)}
+tm=setTimeout(step,300)}
+function end(){
+var L=ROUNDS[r];drawLoop(-1);
+if(px===L.gx&&py===L.gy){locked=true;drawGrid(true);win();var tot=cnt*body.length;var m="Yes! One loop did the job of "+tot+" blocks!";say(m);speak(m);$("stage").classList.add("win");later(function(){$("stage").classList.remove("win");roundDone()},2600)}
+else{tone(220,0.2);var m2="Not quite. Change the block or the number of repeats!";say(m2);speak(m2);later(function(){reset();drawGrid()},1500)}}
+function roundDone(){
+locked=true;if(r<ROUNDS.length-1){say("Level complete! Great job!");speak("Level complete! Great job!");$("next").hidden=false;$("hintBtn").hidden=true}
+else finish()}
+function finish(){
+r=ROUNDS.length;stars();$("stage").style.display="none";$("acts").style.display="none";say("");$("hint").textContent="";$("done").style.display="flex";
+tone(660,0.15);setTimeout(function(){tone(880,0.15)},150);setTimeout(function(){tone(1100,0.25)},300);speak("You are a Loop Master!")}
+$("next").addEventListener("click",function(){r++;startRound()});
+$("again").addEventListener("click",function(){r=0;startRound()});
+$("hintBtn").addEventListener("click",function(){
+if(locked||running)return;clearHints();var S=ROUNDS[r].sol,ok=true;
+for(var i=0;i<body.length;i++){if(body[i]!==S.b[i]){ok=false;break}}
+if(!ok){$("clr").classList.add("hint");say("Something is wrong. Press Clear and try again!");speak("Something is wrong. Press clear and try again.");return}
+if(body.length<S.b.length){$("c"+S.b[body.length]).classList.add("hint");say("Tap the glowing block!");speak("Tap the glowing block.");return}
+if(cnt!==S.n){$("n"+S.n).classList.add("hint");say("How many times? Tap the glowing number!");speak("Tap the glowing number.");return}
+$("go").classList.add("hint");say("Press Go!");speak("Press Go.")});
+$("hear").addEventListener("click",function(){var v=voiceOn;voiceOn=true;speak($("hint").textContent);voiceOn=v});
+$("voice").addEventListener("click",function(){voiceOn=!voiceOn;this.textContent=voiceOn?"Voice on":"Voice off";this.setAttribute("aria-pressed",voiceOn);if(!voiceOn){try{window.speechSynthesis.cancel()}catch(e){}}});
+startRound();
+</script>
+</body>
+</html>
