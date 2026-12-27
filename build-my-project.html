@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Build My Project</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF8EC;--fg:#1F2A44;--panel:#FFFFFF;--line:#E4DED2;--or:#FF8A3D;--te:#2BB5A0;--ye:#FFD23F;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1F2A44;--fg:#FFF8EC;--panel:#2C3A5C;--line:#40507A}}
+:root[data-theme="dark"]{--bg:#1F2A44;--fg:#FFF8EC;--panel:#2C3A5C;--line:#40507A}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Baloo 2','Trebuchet MS',system-ui,sans-serif;min-height:100vh}
+#app{max-width:1000px;margin:0 auto;padding:14px 14px 28px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(26px,4.6vw,44px);font-weight:800;line-height:1.1}
+#hint{margin:0;font-size:clamp(16px,2.6vw,26px);font-weight:700;max-width:640px}
+#side{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#stars{font-size:34px;letter-spacing:3px}
+#stage{display:flex;gap:18px;justify-content:center;align-items:flex-start;flex-direction:column;align-items:center}
+.panel{background:var(--panel);color:var(--fg);border:4px solid var(--fg);border-radius:24px;padding:14px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:820px}
+.panel h3{margin:0;font-size:clamp(16px,2.6vw,24px);font-weight:800}
+
+
+
+
+.goal{font-size:clamp(20px,4vw,32px);font-weight:800;text-align:center}
+.scene{position:relative;width:min(100%,420px);height:min(46vw,230px);min-height:170px;background:linear-gradient(#8EC5F0,#CDEBFF);border:4px solid #1F2A44;border-radius:20px;overflow:hidden;color:#1F2A44}
+#flag{position:absolute;left:8px;top:8px;font-size:clamp(18px,4vw,24px);padding:4px 12px;background:#2BB5A0;box-shadow:none}
+#char{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:clamp(64px,16vw,100px);line-height:1;background:none;box-shadow:none;padding:0;border-radius:20px;cursor:pointer}
+#char.hop{animation:hop .6s}
+@keyframes hop{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-50px)}}
+#bub{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#fff;border:3px solid #1F2A44;border-radius:18px;padding:2px 14px;font-size:clamp(18px,4vw,26px);font-weight:800;display:none}
+#snd{position:absolute;right:10px;top:8px;font-size:clamp(26px,6vw,40px);display:none}
+.prog{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:56px;align-items:center}
+.slotS{min-width:64px;height:52px;border:3px dashed #1F2A44;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:clamp(24px,5vw,32px);background:none}
+.slotS.f{border-style:solid;background:#FFD23F;color:#1F2A44}
+.chip{font-size:clamp(24px,6vw,34px);border-radius:12px;padding:2px 10px;border:3px solid #1F2A44;color:#1F2A44}
+.empty{font-size:16px;font-weight:600}
+.cmds{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.cmd{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:clamp(13px,2.8vw,18px);padding:6px 12px;border-radius:22px;border:4px solid #1F2A44;color:#1F2A44;touch-action:manipulation}
+.cmd .e{font-size:clamp(26px,6vw,38px);line-height:1}
+.lab{font-size:clamp(14px,3vw,18px);font-weight:700}
+.cmd.hint,#clr.hint,#flag.hint,#char.hint{animation:pulse .7s infinite alternate;outline:4px solid #1F2A44}
+.count{font-size:clamp(16px,2.6vw,22px);font-weight:700}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+#char.hint{animation:pulseC .7s infinite alternate}
+@keyframes pulseC{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.1)}}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
+.win .scene{animation:pop .5s}
+#msg{min-height:42px;font-size:clamp(18px,3.4vw,30px);font-weight:800;text-align:center}
+#acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button{font:inherit;font-size:22px;font-weight:800;padding:8px 22px;border:0;border-radius:999px;background:var(--or);color:#1F2A44;cursor:pointer;box-shadow:0 6px 0 rgba(31,42,68,.3)}
+button.small{font-size:19px;padding:5px 14px;background:var(--ye)}
+#next,#again{font-size:28px;padding:12px 32px}
+button:focus-visible{outline:4px solid var(--fg);outline-offset:3px}
+#done{display:none;text-align:center;flex-direction:column;align-items:center;gap:14px;padding:24px 8px}
+#done h2{margin:0;font-size:clamp(32px,6vw,54px);font-weight:800}
+#done p{margin:0;font-size:clamp(20px,3.6vw,30px);font-weight:500}
+.note{margin:0;text-align:center;font-size:18px;font-weight:600}
+@media (prefers-reduced-motion:reduce){.cmd.hint,#clr.hint,#flag.hint,#char.hint,#char.hop,.win .scene{animation:none}}
+
+.nmrow{display:flex;align-items:center;gap:8px;font-size:clamp(18px,3.6vw,26px);font-weight:800;flex-wrap:wrap;justify-content:center}
+#nm{font:inherit;font-size:clamp(18px,3.6vw,26px);font-weight:700;width:min(220px,60vw);padding:4px 12px;border:3px solid var(--fg);border-radius:14px;background:var(--panel);color:var(--fg)}
+.chs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.chb{font-size:clamp(28px,7vw,42px);line-height:1;padding:4px 10px;background:#FFF8EC;border:4px solid #1F2A44;box-shadow:none;border-radius:16px}
+.chb.sel{background:#FFD23F}
+#bub{max-width:92%;text-align:center;font-size:clamp(14px,3.2vw,20px);line-height:1.15}
+#char.spin{animation:spinc .8s}
+@keyframes spinc{from{transform:translateX(-50%) rotate(0)}to{transform:translateX(-50%) rotate(360deg)}}
+.chk{font-size:clamp(14px,3vw,18px);font-weight:700;text-align:center}
+@media (prefers-reduced-motion:reduce){#char.spin{animation:none}}
+</style>
+</head>
+<body>
+<main id="app">
+<header>
+<svg width="90" height="68" viewBox="0 0 200 150" role="img" aria-label="A friendly turtle"><rect x="40" y="105" width="28" height="30" rx="12" fill="#1E8F7E"/><rect x="120" y="105" width="28" height="30" rx="12" fill="#1E8F7E"/><ellipse cx="95" cy="80" rx="70" ry="50" fill="#2BB5A0"/><circle cx="70" cy="70" r="14" fill="#1E8F7E"/><circle cx="105" cy="55" r="14" fill="#1E8F7E"/><circle cx="120" cy="90" r="14" fill="#1E8F7E"/><circle cx="168" cy="72" r="24" fill="#7FD6B8"/><circle cx="176" cy="66" r="4" fill="#1F2A44"/><path d="M162 82 Q172 90 182 82" stroke="#1F2A44" stroke-width="3" fill="none"/></svg>
+<div><h1>Build My Project</h1><p id="hint">Get ready!</p></div>
+<div id="side"><button id="hear" class="small">🔊 Hear it</button><button id="voice" class="small" aria-pressed="true">Voice on</button><div id="stars" aria-label="Progress"></div></div>
+</header>
+<section id="stage"></section>
+<div id="msg" role="status" aria-live="polite"></div>
+<div id="acts"><button id="hintBtn" class="small">💡 Hint</button><button id="next" hidden>Next round</button></div>
+<section id="done">
+<h2>You are a Young Creator!</h2>
+<p>You planned, built and tested your own project. Show your grown-up!</p>
+<button id="again">Play again</button>
+</section>
+<p class="note">Plan it, build it, test it, fix it. That is how coders make projects!</p>
+</main>
+<script>
+var ST={F:{e:"🏁",n:"Green flag"},T:{e:"👆",n:"Tap"}};
+var RE={S:{e:"💬",n:"Say Hello",c:"#C9A7F2"},P:{e:"🔊",n:"Pop",c:"#2BB5A0"},H:{e:"🦘",n:"Hop",c:"#8EC5F0"},W:{e:"🌀",n:"Spin",c:"#FF8A3D"},LH:{e:"🔁🦘",n:"Hop 3 times",c:"#FFD23F"}};
+var CHARS=["🧑‍🚀","🐶","🦊","🐸","🤖"];
+var ROUNDS=[
+{hint:"Level 1: Build a hello project. Say Hello when you tap the character.",goal:"Say Hello when you tap the character",trig:"T",need:["S"],min:1},
+{hint:"Level 2: Add a loop. Say Hello, then hop three times!",goal:"On tap: say Hello, then Hop 3 times (use the loop)",trig:"T",need:["S","LH"],min:2},
+{hint:"Level 3: Your own story! Use any start, say Hello, and add at least three blocks.",goal:"Your own story: say Hello and use 3 or more blocks",trig:null,need:["S"],min:3}
+];
+var MAX=4,r=0,trig=null,acts=[],chr=0,running=false,locked=true,voiceOn=true,ac=null,tm=null;
+var $=function(id){return document.getElementById(id)};
+function mk(tag,cls,txt){var d=document.createElement(tag);if(cls)d.className=cls;if(txt!==undefined)d.textContent=txt;return d}
+function tone(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=0.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+(d||0.15));}catch(e){}}
+function win(){tone(660,0.12);setTimeout(function(){tone(880,0.18)},120)}
+function speak(t){if(!voiceOn)return;try{window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.rate=0.9;window.speechSynthesis.speak(u)}catch(e){}}
+function say(t){$("msg").textContent=t}
+function stars(){var s="";for(var i=0;i<ROUNDS.length;i++){s+=i<r?"⭐":"☆"}$("stars").textContent=s}
+function clearHints(){[].slice.call(document.querySelectorAll(".hint")).forEach(function(e){e.classList.remove("hint")})}
+function later(f,ms){clearTimeout(tm);tm=setTimeout(f,ms)}
+function nm(){var n=($("nm")&&$("nm").value||"").trim();return n||"friend"}
+function drawProg(){
+var p=$("prog");p.innerHTML="";
+p.appendChild(mk("span","slotS"+(trig?" f":""),trig?ST[trig].e+" Start":"🟨 ?"));
+if(!acts.length&&trig)p.appendChild(mk("span","empty","Now add what happens"));
+acts.forEach(function(k){var b=mk("span","chip",RE[k].e);b.style.background=RE[k].c;p.appendChild(b)});
+$("chk").textContent="Blocks: "+acts.length+" of "+MAX}
+function startRound(){
+clearTimeout(tm);var L=ROUNDS[r];trig=null;acts=[];running=false;stars();$("hint").textContent=L.hint;$("next").hidden=true;$("done").style.display="none";$("stage").style.display="flex";$("acts").style.display="flex";$("hintBtn").hidden=false;
+say("");locked=false;buildStage();speak(L.hint)}
+function buildStage(){
+var L=ROUNDS[r],st=$("stage"),keep=$("nm")?$("nm").value:"";st.innerHTML="";
+var p=mk("div","panel");p.appendChild(mk("div","count","Level "+(r+1)+" of "+ROUNDS.length));p.appendChild(mk("div","goal","Goal: "+L.goal));
+var nr=mk("div","nmrow");nr.appendChild(document.createTextNode("My name is "));var inp=document.createElement("input");inp.id="nm";inp.maxLength=12;inp.placeholder="type your name";inp.value=keep;inp.setAttribute("aria-label","Your name");nr.appendChild(inp);p.appendChild(nr);
+var cb=mk("div","chs");CHARS.forEach(function(c,i){var b=mk("button","chb"+(i===chr?" sel":""),c);b.setAttribute("aria-label","Character "+(i+1));b.addEventListener("click",function(){if(locked||running)return;chr=i;$("char").textContent=c;[].slice.call(document.querySelectorAll(".chb")).forEach(function(x,j){x.classList.toggle("sel",j===i)})});cb.appendChild(b)});p.appendChild(cb);
+var sc=mk("div","scene");
+var fl=mk("button","","🏁");fl.id="flag";fl.setAttribute("aria-label","Green flag");fl.addEventListener("click",function(){fire("F")});sc.appendChild(fl);
+var bub=mk("div","","");bub.id="bub";sc.appendChild(bub);var sn=mk("div","","🔊");sn.id="snd";sc.appendChild(sn);
+var ch=mk("button","",CHARS[chr]);ch.id="char";ch.setAttribute("aria-label","Character");ch.addEventListener("click",function(){fire("T")});sc.appendChild(ch);
+p.appendChild(sc);
+p.appendChild(mk("div","lab","Your plan"));
+var pr=mk("div","prog");pr.id="prog";p.appendChild(pr);
+p.appendChild(mk("div","chk",""));p.lastChild.id="chk";
+p.appendChild(mk("div","lab","1. Pick a start block"));
+var c1=mk("div","cmds");
+["F","T"].forEach(function(k){var b=mk("button","cmd");b.id="s"+k;b.style.background="#FFD23F";b.appendChild(mk("span","e",ST[k].e));b.appendChild(document.createTextNode("Start: "+ST[k].n));b.addEventListener("click",function(){setStart(k)});c1.appendChild(b)});
+p.appendChild(c1);
+p.appendChild(mk("div","lab","2. Pick what happens"));
+var c2=mk("div","cmds");
+["S","P","H","W","LH"].forEach(function(k){var b=mk("button","cmd");b.id="r"+k;b.style.background=RE[k].c;b.appendChild(mk("span","e",RE[k].e));b.appendChild(document.createTextNode(RE[k].n));b.addEventListener("click",function(){addAct(k)});c2.appendChild(b)});
+p.appendChild(c2);
+var a=mk("div","cmds");
+var u=mk("button","small","↩️ Undo");u.addEventListener("click",function(){if(locked||running)return;clearHints();if(acts.length)acts.pop();else trig=null;drawProg()});
+var c=mk("button","small","🗑️ Clear");c.id="clr";c.addEventListener("click",function(){if(locked||running)return;clearHints();trig=null;acts=[];drawProg();say("")});
+a.appendChild(u);a.appendChild(c);p.appendChild(a);
+st.appendChild(p);drawProg()}
+function setStart(k){if(locked||running)return;clearHints();tone(520,0.06);trig=k;drawProg();say(k==="F"?"Now press the green flag to test!":"Now tap the character to test!")}
+function addAct(k){
+if(locked||running)return;clearHints();tone(520,0.06);
+if(!trig){say("Pick a start block first!");speak("Pick a start block first.");return}
+if(acts.length>=MAX){say("That is enough blocks. Test it!");return}
+acts.push(k);drawProg()}
+function fire(ev){
+if(locked||running)return;clearHints();
+if(!trig){tone(220,0.2);var m0="Nothing happened. Pick a start block first!";say(m0);speak(m0);return}
+if(trig!==ev){tone(220,0.2);var m1=trig==="F"?"Nothing happened. Your block waits for the green flag!":"Nothing happened. Your block waits for a tap!";say(m1);speak(m1);return}
+if(!acts.length){tone(220,0.2);var m2="It started, but there is nothing to do. Add what happens!";say(m2);speak(m2);return}
+running=true;var i=0,ch=$("char");
+function wait(f,ms){tm=setTimeout(f,ms)}
+function step(){
+if(i>=acts.length){running=false;end();return}
+var k=acts[i];i++;
+if(k==="S"){var t="Hello, my name is "+nm()+"!";$("bub").textContent=t;$("bub").style.display="block";speak(t);tone(520,0.1);wait(function(){$("bub").style.display="none";step()},2200)}
+else if(k==="P"){$("snd").style.display="block";tone(700,0.12);wait(function(){$("snd").style.display="none";step()},900)}
+else if(k==="H"){ch.classList.add("hop");tone(400,0.1);wait(function(){ch.classList.remove("hop");step()},800)}
+else if(k==="W"){ch.classList.add("spin");tone(450,0.15);wait(function(){ch.classList.remove("spin");step()},900)}
+else{var n=0;(function hop(){if(n>=3){step();return}n++;ch.classList.add("hop");tone(380+n*40,0.1);wait(function(){ch.classList.remove("hop");wait(hop,120)},700)})()}}
+step()}
+function check(){
+var L=ROUNDS[r];
+if(L.trig&&trig!==L.trig)return false;
+for(var i=0;i<L.need.length;i++){if(acts.indexOf(L.need[i])<0)return false}
+if(L.need.length>1&&acts.indexOf(L.need[0])>acts.indexOf(L.need[1]))return false;
+return acts.length>=L.min}
+function end(){
+if(check()){locked=true;win();var m="Great project, "+nm()+"! You planned it, built it and tested it!";say(m);speak(m);$("stage").classList.add("win");later(function(){$("stage").classList.remove("win");roundDone()},3000)}
+else{tone(220,0.2);var m3="It worked, but check the goal. Fix the bug and test again!";say(m3);speak(m3)}}
+function roundDone(){
+locked=true;if(r<ROUNDS.length-1){say("Level complete! Great job!");speak("Level complete! Great job!");$("next").hidden=false;$("hintBtn").hidden=true}
+else finish()}
+function finish(){
+r=ROUNDS.length;stars();$("stage").style.display="none";$("acts").style.display="none";say("");$("hint").textContent="";$("done").style.display="flex";
+tone(660,0.15);setTimeout(function(){tone(880,0.15)},150);setTimeout(function(){tone(1100,0.25)},300);speak("You are a Young Creator!")}
+$("next").addEventListener("click",function(){r++;startRound()});
+$("again").addEventListener("click",function(){r=0;startRound()});
+$("hintBtn").addEventListener("click",function(){
+if(locked||running)return;clearHints();var L=ROUNDS[r];
+if(!trig){$("s"+(L.trig||"T")).classList.add("hint");say("Start here! Tap the glowing block.");speak("Start here. Tap the glowing block.");return}
+if(L.trig&&trig!==L.trig){$("clr").classList.add("hint");say("Press Clear and pick the other start block!");speak("Press clear and pick the other start block.");return}
+for(var i=0;i<L.need.length;i++){if(acts.indexOf(L.need[i])<0){$("r"+L.need[i]).classList.add("hint");say("Tap the glowing block!");speak("Tap the glowing block.");return}}
+if(acts.length<L.min){$("rH").classList.add("hint");say("Add one more block!");speak("Add one more block.");return}
+var t=trig==="F"?$("flag"):$("char");t.classList.add("hint");say(trig==="F"?"Now press the green flag!":"Now tap the character!");speak(trig==="F"?"Now press the green flag.":"Now tap the character.")});
+$("hear").addEventListener("click",function(){var v=voiceOn;voiceOn=true;speak($("hint").textContent);voiceOn=v});
+$("voice").addEventListener("click",function(){voiceOn=!voiceOn;this.textContent=voiceOn?"Voice on":"Voice off";this.setAttribute("aria-pressed",voiceOn);if(!voiceOn){try{window.speechSynthesis.cancel()}catch(e){}}});
+startRound();
+</script>
+</body>
+</html>
